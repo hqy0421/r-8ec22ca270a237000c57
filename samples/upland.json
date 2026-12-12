@@ -1,0 +1,137 @@
+{
+  "title": "丘陵观测小刊",
+  "subtitle": "雨后坡地观测四站整理",
+  "unit": "mm",
+  "stations": [
+    {
+      "id": "ridge",
+      "label": "西坡脊",
+      "region": "山肩"
+    },
+    {
+      "id": "heath",
+      "label": "矮灌坡",
+      "region": "坡面"
+    },
+    {
+      "id": "creek",
+      "label": "石径溪",
+      "region": "河谷"
+    },
+    {
+      "id": "pool",
+      "label": "东水塘",
+      "region": "河谷"
+    }
+  ],
+  "readings": [
+    {
+      "station": "ridge",
+      "day": "2026-11-11",
+      "level": 6,
+      "quality": "regular"
+    },
+    {
+      "station": "ridge",
+      "day": "2026-11-12",
+      "level": 12,
+      "quality": "regular"
+    },
+    {
+      "station": "ridge",
+      "day": "2026-11-15",
+      "level": 8,
+      "quality": "现场复核"
+    },
+    {
+      "station": "ridge",
+      "day": "2026-11-16",
+      "level": 10,
+      "quality": "regular"
+    },
+    {
+      "station": "ridge",
+      "day": "2026-11-18",
+      "level": 15,
+      "quality": "regular"
+    },
+    {
+      "station": "heath",
+      "day": "2026-11-11",
+      "level": 1,
+      "quality": "regular"
+    },
+    {
+      "station": "heath",
+      "day": "2026-11-12",
+      "level": 5,
+      "quality": "regular"
+    },
+    {
+      "station": "heath",
+      "day": "2026-11-15",
+      "level": 6,
+      "quality": "现场复核"
+    },
+    {
+      "station": "heath",
+      "day": "2026-11-18",
+      "level": 12,
+      "quality": "regular"
+    },
+    {
+      "station": "creek",
+      "day": "2026-11-11",
+      "level": 8,
+      "quality": "regular"
+    },
+    {
+      "station": "creek",
+      "day": "2026-11-12",
+      "level": 20,
+      "quality": "regular"
+    },
+    {
+      "station": "creek",
+      "day": "2026-11-15",
+      "level": 13,
+      "quality": "regular"
+    },
+    {
+      "station": "creek",
+      "day": "2026-11-16",
+      "level": 10,
+      "quality": "regular"
+    },
+    {
+      "station": "creek",
+      "day": "2026-11-18",
+      "level": 5,
+      "quality": "regular"
+    },
+    {
+      "station": "pool",
+      "day": "2026-11-12",
+      "level": 11,
+      "quality": "regular"
+    },
+    {
+      "station": "pool",
+      "day": "2026-11-15",
+      "level": 4,
+      "quality": "regular"
+    },
+    {
+      "station": "pool",
+      "day": "2026-11-16",
+      "level": 5,
+      "quality": "插值对照"
+    },
+    {
+      "station": "pool",
+      "day": "2026-11-18",
+      "level": 7,
+      "quality": "regular"
+    }
+  ]
+}

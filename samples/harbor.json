@@ -1,0 +1,143 @@
+{
+  "title": "港湾观测小刊",
+  "subtitle": "港口四站水位读数整理",
+  "unit": "cm",
+  "stations": [
+    {
+      "id": "break",
+      "label": "拦潮堤",
+      "region": "外港"
+    },
+    {
+      "id": "dock",
+      "label": "浮码头",
+      "region": "内港"
+    },
+    {
+      "id": "cove",
+      "label": "旧船湾",
+      "region": "内港"
+    },
+    {
+      "id": "light",
+      "label": "北灯桩",
+      "region": "外港"
+    }
+  ],
+  "readings": [
+    {
+      "station": "break",
+      "day": "2026-11-02",
+      "level": 16,
+      "quality": "regular"
+    },
+    {
+      "station": "break",
+      "day": "2026-11-03",
+      "level": 21,
+      "quality": "regular"
+    },
+    {
+      "station": "break",
+      "day": "2026-11-06",
+      "level": 26,
+      "quality": "现场复核"
+    },
+    {
+      "station": "break",
+      "day": "2026-11-07",
+      "level": 20,
+      "quality": "regular"
+    },
+    {
+      "station": "break",
+      "day": "2026-11-08",
+      "level": 18,
+      "quality": "regular"
+    },
+    {
+      "station": "dock",
+      "day": "2026-11-02",
+      "level": 17,
+      "quality": "regular"
+    },
+    {
+      "station": "dock",
+      "day": "2026-11-03",
+      "level": 19,
+      "quality": "regular"
+    },
+    {
+      "station": "dock",
+      "day": "2026-11-06",
+      "level": 24,
+      "quality": "现场复核"
+    },
+    {
+      "station": "dock",
+      "day": "2026-11-07",
+      "level": 22,
+      "quality": "regular"
+    },
+    {
+      "station": "dock",
+      "day": "2026-11-08",
+      "level": 20,
+      "quality": "regular"
+    },
+    {
+      "station": "cove",
+      "day": "2026-11-02",
+      "level": 8,
+      "quality": "regular"
+    },
+    {
+      "station": "cove",
+      "day": "2026-11-03",
+      "level": 12,
+      "quality": "regular"
+    },
+    {
+      "station": "cove",
+      "day": "2026-11-07",
+      "level": 15,
+      "quality": "regular"
+    },
+    {
+      "station": "cove",
+      "day": "2026-11-08",
+      "level": 13,
+      "quality": "regular"
+    },
+    {
+      "station": "light",
+      "day": "2026-11-02",
+      "level": 23,
+      "quality": "regular"
+    },
+    {
+      "station": "light",
+      "day": "2026-11-03",
+      "level": 19,
+      "quality": "regular"
+    },
+    {
+      "station": "light",
+      "day": "2026-11-06",
+      "level": 25,
+      "quality": "regular"
+    },
+    {
+      "station": "light",
+      "day": "2026-11-07",
+      "level": 18,
+      "quality": "插值对照"
+    },
+    {
+      "station": "light",
+      "day": "2026-11-08",
+      "level": 22,
+      "quality": "regular"
+    }
+  ]
+}
