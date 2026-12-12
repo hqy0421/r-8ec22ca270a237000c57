@@ -51,6 +51,17 @@ export const holdTargets = Object.freeze({
   interaction: { label: '目录试读', normal: 180, maximum: 1300 },
 });
 
+export const telemetryModes = Object.freeze({
+  detailed: {
+    label: '详细采集',
+    description: '逐模块记录开始、结束与浏览器请求，可定位单模块问题。',
+  },
+  essential: {
+    label: '精简采集',
+    description: '只做首版必要测量，不逐模块记录和传递，记录仍可核对首版预算。',
+  },
+});
+
 export const defaultSettings = Object.freeze({
   scenario: 'atlas',
   collection: 'harbor',
@@ -59,6 +70,7 @@ export const defaultSettings = Object.freeze({
   publicationLimit: 500,
   deadline: 1600,
   appendixSource: 'available',
+  telemetry: 'detailed',
 });
 
 function numberBetween(value, min, max, fallback) {
@@ -78,7 +90,16 @@ export function settingsFor(input = {}) {
     publicationLimit: numberBetween(input.publicationLimit, 40, 3000, defaultSettings.publicationLimit),
     deadline: numberBetween(input.deadline, 100, 6500, defaultSettings.deadline),
     appendixSource: input.appendixSource === 'missing' ? 'missing' : 'available',
+    telemetry: Object.hasOwn(telemetryModes, input.telemetry) ? input.telemetry : defaultSettings.telemetry,
   });
+}
+
+export function isEssentialScope(settings) {
+  return settings?.telemetry === 'essential';
+}
+
+export function telemetryLabel(settings) {
+  return telemetryModes[isEssentialScope(settings) ? 'essential' : 'detailed'].label;
 }
 
 export function getScenario(key) {
@@ -96,6 +117,7 @@ export function setupDescription(settings) {
     collection.label,
     settings.extraDelay ? `${target.label}加等 ${settings.extraDelay} ms` : '默认等待',
     `预算 ${settings.publicationLimit} ms`,
+    telemetryLabel(settings),
   ].join(' / ');
 }
 

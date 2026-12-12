@@ -1,4 +1,4 @@
-import { getScenario } from '../catalog/scenarios.mjs';
+import { getScenario, isEssentialScope } from '../catalog/scenarios.mjs';
 import { journalSummary } from '../experiment/events.mjs';
 import { moduleLabel } from '../catalog/modules.mjs';
 import { branchCosts, edgeRows, graphLeaves, moduleNeighbors, structuralPath, topologyLevels } from '../analysis/topology.mjs';
@@ -131,6 +131,9 @@ export function inspectView(run, fallbackScenario, selectedModule) {
   };
   layout.append(graph,
     panel('模块时序',
+      isEssentialScope(run.settings)
+        ? notice('本次为精简采集，只做首版必要测量，没有逐模块开始与结束记录。改回详细采集重新试验后，可在此重新定位单模块问题。', 'info', 'inspect-scope')
+        : null,
       el('dl', { class: 'stat-grid' }, stat('模块', timing.observed), stat('请求', timing.requestCount),
         stat('路径', timing.distinctPaths), stat('传输', formatBytes(timing.transfer))),
       moduleTable(run, choose),

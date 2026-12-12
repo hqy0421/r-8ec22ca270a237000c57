@@ -3,12 +3,17 @@ function current() {
   return globalThis.labContext;
 }
 
+function tracing() {
+  return current().moduleTrace !== false;
+}
+
 export function now() {
   return Math.round(performance.now() * 100) / 100;
 }
 
 export function begin(id) {
   const start = now();
+  if (!tracing()) return start;
   performance.mark(`lab:${id}:begin`);
   current().record({ type: 'begin', id, at: start });
   return start;
@@ -16,13 +21,14 @@ export function begin(id) {
 
 export function finish(id, start, metrics = {}) {
   const at = now();
+  if (!tracing()) return;
   performance.mark(`lab:${id}:end`);
   performance.measure(`lab:${id}`, `lab:${id}:begin`, `lab:${id}:end`);
   current().record({ type: 'end', id, at, elapsed: Math.max(0, at - start), metrics });
 }
 
 export function fail(id, reason) {
-  current().record({ type: 'module-error', id, at: now(), reason });
+  if (tracing()) current().record({ type: 'module-error', id, at: now(), reason });
 }
 
 export function waitFor(id) {
@@ -35,7 +41,7 @@ export function configuration() {
 }
 
 export function note(id, name, value) {
-  current().record({ type: 'note', id, name, at: now(), value });
+  if (tracing()) current().record({ type: 'note', id, name, at: now(), value });
 }
 
 const started = begin('stage');

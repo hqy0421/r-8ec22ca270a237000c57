@@ -43,11 +43,14 @@ async function start(input) {
   const settings = settingsFor(input);
   const scenario = getScenario(settings.scenario);
   const collection = collections[settings.collection];
+  const moduleTrace = settings.telemetry !== 'essential';
+  const gather = () => (moduleTrace ? resources() : []);
   const holds = Object.fromEntries(Object.entries(holdTargets).map(([id, target]) => [id, target.normal]));
   holds[settings.adjustment] += settings.extraDelay;
   globalThis.labContext = {
     holds,
     settings: { ...settings, collectionPath: collection.path, collectionTitle: collection.label },
+    moduleTrace,
     record(event) {
       send('trace', { event });
     },
@@ -58,16 +61,16 @@ async function start(input) {
     const entry = await import(scenario.root.path);
     const readyAt = performance.now();
     presentPaper(paperRoot, entry.paper);
-    send('ready', { at: readyAt, paper: entry.paper, resources: resources() });
+    send('ready', { at: readyAt, paper: entry.paper, resources: gather() });
     requestAnimationFrame(at => send('frame', { at }));
     if (entry.enableReading) {
       await entry.enableReading(paperRoot);
-      send('interaction', { at: performance.now(), resources: resources() });
+      send('interaction', { at: performance.now(), resources: gather() });
     }
   } catch (error) {
     const reason = error instanceof Error ? error.message : '未知启动错误';
     presentIssue(paperRoot, reason);
-    send('failed', { at: performance.now(), reason, resources: resources() });
+    send('failed', { at: performance.now(), reason, resources: gather() });
   }
 }
 

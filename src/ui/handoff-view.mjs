@@ -1,6 +1,7 @@
 import { formatBytes, formatMillis } from '../analysis/timing.mjs';
+import { telemetryLabel } from '../catalog/scenarios.mjs';
 import { editionText, makeEdition, publicationDecision } from '../publication/decision.mjs';
-import { reviewActions, reviewDocument, splitOptions, splitPlan, warmupPlan } from '../publication/plans.mjs';
+import { moduleDisposition, reviewActions, reviewDocument, splitOptions, splitPlan, warmupPlan } from '../publication/plans.mjs';
 import { archiveDocument, archiveImport } from '../storage/archive.mjs';
 import { downloadJson, downloadText } from '../storage/library.mjs';
 import { button, dataTable, el, notice, observations, options, panel, paragraph, wrappedField } from './elements.mjs';
@@ -19,6 +20,7 @@ function editionPanel(run, budget, callbacks) {
       ['时段', run.paper.period],
       ['实际分栏', run.paper.sections.map(section => section.title).join('、')],
       ['观测规模', `${run.paper.stationCount} 站 / ${run.paper.readingCount} 条`],
+      ['采集范围', telemetryLabel(run.settings)],
     ]) : null,
     el('div', { class: 'actions' },
       button('签发编辑包', () => {
@@ -123,9 +125,22 @@ function archivePanel(run, callbacks) {
   );
 }
 
+function dispositionPanel(title, id, run, build) {
+  const disposition = moduleDisposition(run);
+  return disposition.allowed ? build() : panel(title, notice(disposition.reason, 'info', id));
+}
+
 export function handoffView(run, budget, scratch, callbacks) {
   const archive = archivePanel(run, callbacks);
   if (!run || run.status === 'loading') return el('div', { class: 'stack' }, archive);
+  const essential = run.settings.telemetry === 'essential';
   return el('div', { class: 'stack' },
-    editionPanel(run, budget, callbacks), reviewPanel(run), splitPanel(run, scratch), preloadPanel(run), archive);
+    editionPanel(run, budget, callbacks),
+    essential
+      ? notice('精简采集 · 只做首版必要测量：本次记录不含逐模块开始、结束与浏览器请求，可核对首版预算并签发编辑包，但不能据它签出逐模块处置。', 'info', 'scope-notice')
+      : null,
+    dispositionPanel('初始化复查', 'review-scope', run, () => reviewPanel(run)),
+    dispositionPanel('拆分交接', 'split-scope', run, () => splitPanel(run, scratch)),
+    dispositionPanel('预热试排', 'warmup-scope', run, () => preloadPanel(run)),
+    archive);
 }

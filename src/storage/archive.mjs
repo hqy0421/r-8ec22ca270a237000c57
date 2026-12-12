@@ -100,6 +100,7 @@ export function archiveDocument(run) {
     source: {
       scenario: run.settings.scenario,
       collection: run.settings.collection,
+      telemetry: run.settings?.telemetry === 'essential' ? 'essential' : 'detailed',
     },
     observation: {
       originalId: run.id,
@@ -125,7 +126,11 @@ export function archiveImport(text) {
   }
   const run = normalizeRun({
     ...document.observation,
-    settings: { scenario: document.source.scenario, collection: document.source.collection },
+    settings: {
+      scenario: document.source.scenario,
+      collection: document.source.collection,
+      telemetry: document.source.telemetry,
+    },
     id: crypto.randomUUID(),
   });
   if (!run) throw new Error('启动记录缺少可读取的试验结果');

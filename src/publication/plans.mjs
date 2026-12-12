@@ -3,6 +3,16 @@ import { closure, moduleLabel, modules } from '../catalog/modules.mjs';
 import { branchCosts, structuralPath } from '../analysis/topology.mjs';
 import { formatBytes, launchMetrics, stageRows } from '../analysis/timing.mjs';
 
+export function moduleDisposition(run) {
+  if (run?.settings?.telemetry === 'essential') {
+    return {
+      allowed: false,
+      reason: '本次为精简采集，只保留首版必要测量，没有逐模块开始与结束记录。改回详细采集重新试验后，才能签出逐模块处置。',
+    };
+  }
+  return { allowed: true, reason: '' };
+}
+
 export function reviewActions(run) {
   const scenario = getScenario(run.settings.scenario);
   const path = structuralPath(scenario.entry, scenario.graph).slice(1);

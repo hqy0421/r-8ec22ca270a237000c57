@@ -70,3 +70,30 @@ test('an unavailable supplement records an actual failed import', async () => {
   assert.match(await browser.evaluate('document.querySelector("#publish-result").innerText'), /扩展附录资料缺席/);
   assert.deepEqual(browser.errors, []);
 });
+
+test('essential collection keeps the paper but skips per-module records and dispositions', async () => {
+  await browser.click('#tab-run');
+  await browser.form('#scenario', 'atlas');
+  await browser.form('#telemetry', 'essential');
+  assert.equal(await launch(), 'ready');
+  const heading = await browser.evaluate('document.querySelector("iframe").contentDocument.querySelector("h1").textContent');
+  assert.equal(heading, '港湾观测小刊');
+  assert.match(await browser.evaluate('document.querySelector("#run-setup").innerText'), /精简采集/);
+  await browser.click('#tab-inspect');
+  assert.match(await browser.evaluate('document.querySelector("#inspect-scope").innerText'), /精简采集/);
+  assert.equal(await browser.evaluate('document.querySelector("#module-timing") === null'), true);
+  await browser.click('#tab-handoff');
+  assert.match(await browser.evaluate('document.querySelector("#scope-notice").innerText'), /精简采集/);
+  assert.equal(await browser.evaluate('document.querySelector("#publish").disabled'), false);
+  assert.match(await browser.evaluate('document.querySelector("#review-scope").innerText'), /精简采集/);
+  assert.equal(await browser.evaluate('document.querySelector("#save-review") === null'), true);
+  await browser.click('#tab-run');
+  await browser.form('#telemetry', 'detailed');
+  assert.equal(await launch(), 'ready');
+  await browser.click('#tab-inspect');
+  await browser.waitFor(`document.querySelectorAll('#module-timing tbody tr').length > 0`);
+  assert.match(await browser.evaluate('document.querySelector("#module-timing").innerText'), /摘要分栏/);
+  await browser.click('#tab-handoff');
+  await browser.waitFor(`Boolean(document.querySelector('#save-review'))`);
+  assert.deepEqual(browser.errors, []);
+});

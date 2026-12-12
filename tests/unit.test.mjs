@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getScenario, settingsFor } from '../src/catalog/scenarios.mjs';
+import { getScenario, sameSetup, settingsFor, setupDescription } from '../src/catalog/scenarios.mjs';
 import { closure } from '../src/catalog/modules.mjs';
 import { topologyLevels } from '../src/analysis/topology.mjs';
 import { resourceWindows } from '../src/analysis/resources.mjs';
@@ -9,7 +9,8 @@ import { acceptTrace, normalizeResources } from '../src/experiment/trace.mjs';
 import { archiveDocument, archiveImport } from '../src/storage/archive.mjs';
 import { readLibrary, saveLibrary } from '../src/storage/library.mjs';
 import { writeRegister, readRegister } from '../src/storage/editions.mjs';
-import { publicationDecision, makeEdition, editionText } from '../src/publication/decision.mjs';
+import { makeEdition, publicationDecision, editionText } from '../src/publication/decision.mjs';
+import { moduleDisposition } from '../src/publication/plans.mjs';
 import { registerIssue, toggledIssue, removeIssue, registerReceipt } from '../src/publication/register.mjs';
 import { proofReadout } from '../src/publication/material.mjs';
 import { coverageByStation } from '../lab/foundation/calendar.mjs';
@@ -46,8 +47,41 @@ function memory() {
 test('settings retain supported extremes and safe defaults', () => {
   assert.deepEqual(settingsFor({ scenario: 'desk', collection: 'upland', deadline: '10', extraDelay: '15' }), {
     scenario: 'desk', collection: 'upland', adjustment: 'interaction', deadline: 100,
-    extraDelay: 15, publicationLimit: 500, appendixSource: 'available',
+    extraDelay: 15, publicationLimit: 500, appendixSource: 'available', telemetry: 'detailed',
   });
+});
+
+test('collection scope only accepts the two supported modes', () => {
+  assert.equal(settingsFor().telemetry, 'detailed');
+  assert.equal(settingsFor({ telemetry: 'essential' }).telemetry, 'essential');
+  assert.equal(settingsFor({ telemetry: 'sampled' }).telemetry, 'detailed');
+  const essential = settingsFor({ telemetry: 'essential' });
+  assert.equal(sameSetup(essential, settingsFor({ telemetry: 'essential' })), true);
+  assert.equal(sameSetup(essential, settingsFor({ telemetry: 'detailed' })), false);
+  assert.match(setupDescription(essential), /精简采集/);
+});
+
+test('essential runs still pass the budget gate but refuse per-module disposition', () => {
+  const run = readyRun();
+  run.settings = settingsFor({ telemetry: 'essential' });
+  assert.equal(publicationDecision(run, 500).allowed, true);
+  assert.equal(makeEdition(run).source.telemetry, 'essential');
+  assert.equal(moduleDisposition(run).allowed, false);
+  assert.match(moduleDisposition(run).reason, /精简采集/);
+  run.settings = settingsFor({ telemetry: 'detailed' });
+  assert.equal(moduleDisposition(run).allowed, true);
+  assert.equal(makeEdition(run).source.telemetry, 'detailed');
+});
+
+test('the archived startup record carries the collection scope', () => {
+  const run = readyRun();
+  run.settings = settingsFor({ telemetry: 'essential' });
+  const document = archiveDocument(run);
+  assert.equal(document.source.telemetry, 'essential');
+  assert.equal(archiveImport(JSON.stringify(document)).settings.telemetry, 'essential');
+  const legacy = archiveDocument(readyRun());
+  delete legacy.source.telemetry;
+  assert.equal(archiveImport(JSON.stringify(legacy)).settings.telemetry, 'detailed');
 });
 
 test('static topology is finite when the proof and legend reference each other', () => {

@@ -42,7 +42,12 @@ export function makeEdition(run, publicationLimit) {
       stationCount: paper.stationCount,
       readingCount: paper.readingCount,
     },
-    source: { run: run.id, start: run.createdAt, setup: setupDescription(run.settings) },
+    source: {
+      run: run.id,
+      start: run.createdAt,
+      setup: setupDescription(run.settings),
+      telemetry: run.settings.telemetry === 'essential' ? 'essential' : 'detailed',
+    },
     budget: { elapsed: run.elapsed, limit: verdict.limit, decision: verdict.code },
     sections: paper.sections.map(section => ({
       id: section.id,
@@ -86,9 +91,10 @@ export function releaseCandidate(runs) {
 
 export function publicationMetrics(run) {
   const metrics = launchMetrics(run);
+  const essential = run.settings?.telemetry === 'essential';
   return [
     { label: '首版组件', value: formatMillis(run.elapsed) },
-    { label: '结束模块', value: `${metrics.complete} / ${metrics.observed}` },
+    { label: '结束模块', value: essential ? '未逐模块记录' : `${metrics.complete} / ${metrics.observed}` },
     { label: '版面分栏', value: run.paper?.sections.length ?? 0 },
     { label: '观测记录', value: run.paper?.readingCount ?? 0 },
   ];

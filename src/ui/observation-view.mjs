@@ -1,4 +1,4 @@
-import { getScenario } from '../catalog/scenarios.mjs';
+import { getScenario, isEssentialScope } from '../catalog/scenarios.mjs';
 import { evidenceMilestones, observationCoverage, ownerGroups, publicationObservations } from '../analysis/coverage.mjs';
 import { baseTimes } from '../experiment/events.mjs';
 import { formatMillis } from '../analysis/timing.mjs';
@@ -42,6 +42,9 @@ function recordedScope(run, scratch) {
   const { counts, records } = report;
   const groups = ownerGroups(records);
   return panel('覆盖范围',
+    isEssentialScope(run.settings)
+      ? notice('本次为精简采集，没有逐模块记录请求与执行证据，不能据它核对单模块覆盖。改回详细采集重新试验后可恢复覆盖核对。', 'info', 'coverage-scope')
+      : null,
     el('dl', { class: 'stat-grid' },
       stat('静态登记', counts.planned), stat('静态登记之外', counts.supplemental), stat('有请求', counts.requested),
       stat('有执行记录', counts.marked), stat('有完成记录', counts.completed)),
